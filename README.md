@@ -1,2 +1,61 @@
-# poker-analyzer
-An offline Texas Hold’em analyzer for beginners, with hand rankings and showdown odds. · 中英双语德州扑克学习工具
+# Poker Analyzer · 德州扑克分析器
+
+一款面向新手的离线 Windows 桌面工具。选好自己的手牌和已经发出的公共牌，就能看到当前最佳五张牌、哪些牌型可能击败你，以及与随机对手摊牌时的胜率、平局率和败率。
+
+[English](README.en.md) · [Windows 下载](../../releases/latest)
+
+![德州扑克分析器选牌与概率界面](docs/poker-analyzer.png)
+
+## 项目背景
+
+新手即使记住了牌型顺序，也容易在实战复盘时遇到两个问题：七张牌里到底哪五张算数，以及为什么当前领先，后面仍有可能输。这个项目把选牌、最佳五张牌和概率放在同一个界面里，方便用具体牌面学习规则。
+
+## 快速开始
+
+1. 在 GitHub 的 **Releases** 页面下载 `PokerAnalyzer-Windows-x64.zip`，并完整解压。
+2. 打开解压出来的 `PokerAnalyzer` 文件夹，双击 `PokerAnalyzer.exe`。无需安装 Python，也无需联网。请把 EXE 和同文件夹内的依赖文件一起保留。
+3. 选两张手牌，再依次选三张翻牌、一张转牌和一张河牌。每个阶段选齐后，结果会自动更新。
+4. 在右侧选择 **1–9 位对手**。点击已选牌可移除，也可以使用「撤销上一步」或「重新选牌」。顶部菜单可切换简体中文和 English。
+
+## 怎么看结果
+
+| 界面区域 | 含义 |
+|---|---|
+| 牌面上的金色边框 | 组成你当前最佳牌型的五张牌 |
+| 当前能击败你的对手牌型 | 只根据当前已经发出的公共牌判断 |
+| 到河牌时可能输给哪些牌型 | 把后续公共牌也算进去。翻牌阶段和多人场景下，这一栏列出模拟中出现的牌型 |
+| 胜率、平局率、败率 | 到摊牌时独自最大、并列最大，或至少有一位对手比你大的概率 |
+| 右侧牌型排行 | 从翻牌开始，显示所选对手中至少一人当前拥有该牌型的概率。深绿色标记你的牌型，各行概率可以同时成立 |
+
+试试手牌 `A♠ K♠`，翻牌 `Q♣ J♣ 10♥`。你现在有 A 高顺子，当前没有对手能击败你。选一位对手时，右侧「顺子」显示 **3.42%**，因为剩余 1,081 种合法对手手牌中有 37 种能组成顺子。后续公共牌仍可能让对手组成同花等更大的牌型。
+
+## 计算方式
+
+- 对手随机持牌。每次发牌都从同一副剩余牌中抽取，牌不会重复。
+- **摊牌概率**在单挑转牌和河牌时精确枚举。其他情形使用 10,000 次随机模拟。
+- **右侧当前牌型概率**在一位对手时精确枚举，多位对手时使用 50,000 次随机模拟。模拟结果可能略有波动。
+- 本工具适合学习和复盘。概率基于随机对手模型，因此没有把下注行为或自定义手牌范围纳入计算。
+
+## 从源码运行
+
+开发环境使用 Python 3.12、PySide6 和 pytest。在仓库目录打开 PowerShell：
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+`core/` 负责牌型和概率计算，`ui/` 负责界面与翻译，`tests/` 包含算法及界面测试。
+
+## 构建 Windows 发布包
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\build-windows.ps1
+```
+
+产物为 `dist/PokerAnalyzer-Windows-x64.zip`。发布包附有第三方许可和源代码链接。它使用可单独替换的 Qt 库文件，所以分享时请发送整个 ZIP。
+
+参见 [第三方许可与源代码](THIRD_PARTY_NOTICES.md)。
